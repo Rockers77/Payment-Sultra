@@ -1,12 +1,15 @@
 # iBox Intelligence — Payment Report Dashboard (Sulawesi Tenggara)
 
-Modern Minimalist Business Intelligence Dashboard untuk monitoring performa transaksi payment wilayah **Sulawesi Tenggara** (**Kendari**, **Kolaka**, **Buton**) yang terintegrasi dengan Google Sheets **Payment Sultra**.
+Modern Minimalist Business Intelligence Dashboard untuk monitoring performa transaksi payment wilayah **Sulawesi Tenggara** (**Kendari**, **Kolaka**, **Buton**) yang terintegrasi secara **live & auto-refresh berkala** dengan Google Sheets **Payment Sultra**.
 
 ## Struktur File
 
-- `index.html` — Versi **Standalone HTML** (self-contained, dapat langsung dibuka di browser tanpa server, data tertanam s/d 25 Des 2026).
-- `apps-script/Code.gs` — Backend **Google Apps Script** untuk membaca tab `Data` di Google Sheets secara live, melakukan agregasi bulanan & harian (`dailyStore`, `dailyFin`), *equivalent-day slicing* (MoM & YoY), *exclude* `VOUCHER`, `RJ`, & `#N/A`, serta *chunked caching*.
-- `apps-script/Index.html` — Frontend **Google Apps Script Web App** yang terhubung ke `Code.gs` melalui `google.script.run`.
+- `index.html` — Versi **Web / GitHub Pages (Hybrid Live API + Snapshot Fallback)**. Langsung tampil cepat menggunakan snapshot tertanam, lalu otomatis menarik data live terbaru dari Google Sheets via Apps Script JSON API (`?api=1`) dan mendukung **Auto-Refresh berkala** (5 / 10 / 30 menit) serta tombol **Refresh Data**.
+- `apps-script/Code.gs` — Backend **Google Apps Script** yang melayani:
+  - Web App langsung (`doGet` tanpa parameter)
+  - **JSON API endpoint** (`?api=1` dan `?api=1&refresh=1`) untuk *live fetch* dari GitHub Pages / website eksternal
+  - Agregasi bulanan & harian (`dailyStore`, `dailyFin` per store), *equivalent-day slicing* (MoM & YoY), *exclude* `VOUCHER`, `RJ`, & `#N/A`, serta *chunked caching*.
+- `apps-script/Index.html` — Frontend Web App jika dibuka langsung melalui URL Google Apps Script.
 
 ## 5 Halaman Utama
 
@@ -16,9 +19,13 @@ Modern Minimalist Business Intelligence Dashboard untuk monitoring performa tran
 4. **Channel** — Performa berdasarkan channel retail (`IBOX`, `ERAFONE`, `ERAFONE & MORE`, `NASA`, `MI STORE`, `HUAWEI`), Daily Channel Trend, perbandingan bar/donut, dan analisis pergeseran share.
 5. **Store** — Monitoring performa seluruh 13 toko dengan toggle **`Semua Payment` | `By Financing`**, dropdown partner Financing, Daily Store Trend (dengan dropdown pemilih toko), Monthly Trend, dan panel **Detail Store** (termasuk *Share Financing Toko* dan breakdown per partner).
 
-## Cara Deploy ke Google Apps Script
+## Cara Mengaktifkan Live Sync & Auto-Refresh Berkala di GitHub Pages
 
-1. Buka Google Sheets **Payment Sultra** → **Extensions → Apps Script**.
-2. Paste isi `apps-script/Code.gs` ke file `Code.gs`.
-3. Buat file HTML bernama **`Index`** (`Index.html`) dan paste isi `apps-script/Index.html`.
-4. Simpan (`Ctrl+S`), lalu klik **Deploy → New deployment → Web app** (`Execute as: Me`).
+1. **Deploy `Code.gs` sebagai Web App di Google Sheets:**
+   - Buka Google Sheets **Payment Sultra** → **Extensions → Apps Script**.
+   - Paste isi `apps-script/Code.gs` ke `Code.gs` (dan `apps-script/Index.html` ke `Index.html`).
+   - Klik **Deploy → New deployment** (atau *Manage deployments → Edit → New version*) → pilih **Web app**, **Execute as: `Me`**, **Who has access: `Anyone`**.
+   - Salin **Web App URL** (`https://script.google.com/macros/s/.../exec`).
+2. **Hubungkan ke `index.html` (pilih salah satu cara):**
+   - **Cara A (Untuk seluruh tim via GitHub Pages):** Buka `index.html`, cari baris `const DEFAULT_API_URL = '';`, lalu isi dengan Web App URL Anda dan commit ke GitHub. Semua orang yang membuka URL GitHub Pages akan otomatis mendapatkan data live + auto-refresh tiap 10 menit.
+   - **Cara B (Langsung dari UI Dashboard):** Klik tombol **Sync API** di pojok kanan atas dashboard, tempel Web App URL, pilih interval auto-refresh (`5 / 10 / 30 Menit`), lalu klik **Simpan & Sync Sekarang**.

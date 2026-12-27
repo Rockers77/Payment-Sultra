@@ -23,9 +23,26 @@ const CONFIG = {
 };
 
 /**
- * Entry point Web App
+ * Entry point Web App & JSON API
+ * - Tanpa parameter: menampilkan Web App (Index.html)
+ * - Dengan ?api=1: mengembalikan data JSON untuk live fetch dari GitHub Pages / website eksternal
+ * - Dengan ?api=1&refresh=1: melewati cache dan membaca ulang langsung dari tab Data
  */
-function doGet() {
+function doGet(e) {
+  const params = (e && e.parameter) ? e.parameter : {};
+  if (params.api === '1' || params.format === 'json') {
+    try {
+      const forceRefresh = params.refresh === '1' || params.refresh === 'true';
+      const jsonStr = getPaymentData(forceRefresh);
+      return ContentService.createTextOutput(jsonStr)
+        .setMimeType(ContentService.MimeType.JSON);
+    } catch (err) {
+      return ContentService.createTextOutput(JSON.stringify({
+        error: true,
+        message: err && err.message ? err.message : String(err)
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+  }
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('Payment Report Dashboard — Sulawesi Tenggara')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
